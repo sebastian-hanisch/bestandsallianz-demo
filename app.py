@@ -265,7 +265,7 @@ st.markdown("---")
 st.subheader("🔬 Experiment 5: Verweis, nicht nachgebaut")
 st.markdown(
     "Den **Nukleolus** (die Aufteilung, die die größte Unzufriedenheit schrittweise minimiert) und die Ersparnis-Aufteilung bei **Touren** zeigt die Demo `kern-demo`. "
-    "Den Shapley-Wert für sich, mit Beispielen aus anderen Bereichen, zeigt `shapley-demo`. Hier geht es nur um das Zeitungsjungen-Spiel."
+    "Den Shapley-Wert für sich, mit Beispielen aus anderen Bereichen, zeigt `shapley-demo`. Hier geht es nur um das Newsvendor-Spiel."
 )
 
 st.markdown("---")

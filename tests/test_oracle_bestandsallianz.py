@@ -1,6 +1,6 @@
 """Orakel-Tests der Bestandsallianz: jeder Kern gegen einen anderen Rechenweg (DEMO-PLAYBOOK §12, ORACLE-PLAYBOOK §2 Zeile „Spieltheorie“).
 
-1. Koalitionskosten C(S): Monte-Carlo-Zeitungsjunge (Cholesky-Simulation, Bestellmenge per Gitter) gegen die Normalformel; Szenario-Engine gegen die Formel.
+1. Koalitionskosten C(S): Monte-Carlo-Newsvendor (Cholesky-Simulation, Bestellmenge per Gitter) gegen die Normalformel; Szenario-Engine gegen die Formel.
 2. Kern per LP gegen die Bondareva-Shapley-Seite: bei n = 3 gegen die Aufzählung aller minimal balancierten Familien (exakt, ohne LP), bei n = 3 bis 5 gegen das duale LP,
    bei n = 3 gegen eine Gittersuche über alle Aufteilungen.
 3. Shapley-Wert: gegen das Mittel über alle Permutationen und gegen die Teilmengen-Formel in reinem Python.

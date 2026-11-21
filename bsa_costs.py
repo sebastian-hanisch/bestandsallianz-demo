@@ -1,4 +1,4 @@
-"""Koalitionskosten C(S): Erwartungskosten des optimalen Zeitungsjungen-Bestands für die Summe der Nachfragen der Mitglieder von S.
+"""Koalitionskosten C(S): Erwartungskosten des optimalen Newsvendor-Bestands für die Summe der Nachfragen der Mitglieder von S.
 
 Eine Koalition wird als Bitmaske gespeichert (Bit i gesetzt: Lager i gehört dazu); `C[0] = 0` für die leere Koalition.
 Zwei Wege, dieselbe Größe zu berechnen: die Normalformel `(c_u + c_o) phi(z) sigma_S` und der empirische Erwartungswert über Szenarien."""
