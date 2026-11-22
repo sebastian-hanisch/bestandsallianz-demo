@@ -49,8 +49,8 @@ with st.container(key="kopf"):
     st.title("🤝 Bestandsallianz: wer bekommt den Gewinn des Bündelns?")
 st.markdown(
     """
-Mehrere Lager (Spediteure) halten je einen Bestand für ihre unsichere Nachfrage. Legen sie die Bestände zusammen, sinken die **erwarteten Kosten** der Allianz unter die Summe der Einzelkosten:
-das ist der **Gewinn des Bündelns**. Offen bleibt, **wie** man ihn aufteilt, damit niemand austritt. Eine Aufteilung im **Kern** schützt jede Teilgruppe davor, allein günstiger wegzukommen.
+Mehrere Lager (Spediteure) halten je einen Bestand für ihre unsichere Nachfrage. Legen sie die Bestände zusammen (englisch Pooling), sinken die **erwarteten Kosten** der Allianz unter die Summe der Einzelkosten:
+das ist der **Gewinn des Bündelns**. Offen bleibt, **wie** man ihn aufteilt, damit niemand austritt. Eine Aufteilung im **Kern** (englisch Core) schützt jede Teilgruppe davor, allein günstiger wegzukommen.
 
 Hier sind alle Stückkosten gleich. Stück der Linie „Gemeinsam gewinnen“; der Vorgänger zeigt, dass das Bündeln Bestand spart, dieses Stück fragt, wie die Ersparnis verteilt wird.
 Weiter unten: das **Kernfrage**-Verdikt, vier **🔬 Experimente**, **🚧 Wo die Annahmen enden** und die Expander **⚠️ Annahmen, Grenzen und bekannte Probleme** und **📐 Mathematische Formulierung**.
@@ -122,7 +122,7 @@ with st.expander("So funktioniert die Bestandsallianz", expanded=True):
         C.RULE_EQUAL: "Jedes Lager zahlt C(N) / n, unabhängig von Größe und Risiko.",
         C.RULE_MEAN: "Lager i zahlt C(N) mal seinen Anteil an der gesamten mittleren Nachfrage, μ_i / Σ μ_j.",
         C.RULE_SINGLE: "Lager i zahlt C(N) mal seinen Anteil an den Einzelkosten, C({i}) / Σ C({j}). Bei Normalnachfrage sind die Einzelkosten proportional zu σ_i: dann ist dies zugleich die Regel „proportional zur Standardabweichung“.",
-        C.RULE_SHAPLEY: "Lager i zahlt den Mittelwert seiner Zusatzkosten C(S ∪ {i}) − C(S) über alle Reihenfolgen, in denen die Lager der Allianz beitreten.",
+        C.RULE_SHAPLEY: "Lager i zahlt den Mittelwert seiner marginalen Beiträge (Zusatzkosten beim Beitritt) C(S ∪ {i}) − C(S) über alle Reihenfolgen, in denen die Lager der Allianz beitreten.",
     }
     st.dataframe(
         [{"Regel": r, "Rechnung": explain[r], "Beitrag Lager 1": float(a.rules[r][0])} for r in C.RULES],
@@ -346,7 +346,7 @@ Der Kern ist genau dann nicht leer, wenn $\varepsilon^*\le 0$. Die Bondareva-Sha
 
 $$\sum_{S\subsetneq N}\lambda_S\,C(S)\ \ge\ C(N)$$
 
-**Shapley-Wert** (Mittel der Zusatzkosten über alle Reihenfolgen, als Summe über Teilmengen):
+**Shapley-Wert** (Mittel der marginalen Beiträge, also der Zusatzkosten beim Beitritt, über alle Reihenfolgen, als Summe über Teilmengen):
 
 $$\phi_i=\sum_{S\subseteq N\setminus\{i\}}\frac{|S|!\,(n-|S|-1)!}{n!}\,\big(C(S\cup\{i\})-C(S)\big)$$
 

@@ -4,11 +4,11 @@
 
 Stück der Linie **Gemeinsam gewinnen**. Vorgänger ist [buendelung-demo](https://github.com/sebastian-hanisch/buendelung-demo): Das Bündeln spart Bestand. Dieses Stück fragt, **wie man die Ersparnis aufteilt, damit keiner austritt**. Verwandt: [kern-demo](https://github.com/sebastian-hanisch/kern-demo) (Nukleolus und Aufteilung bei Touren), [shapley-demo](https://github.com/sebastian-hanisch/shapley-demo), [standort-bestand-demo](https://github.com/sebastian-hanisch/standort-bestand-demo), [kuchenteilung-demo](https://github.com/sebastian-hanisch/kuchenteilung-demo) und [verhandlung-demo](https://github.com/sebastian-hanisch/verhandlung-demo).
 
-**Kernfrage:** Lohnt sich eine Bestandsallianz für jeden Teilnehmer, und gibt es immer eine Aufteilung, bei der keine Teilgruppe austreten will (der **Kern**)?
+**Kernfrage:** Lohnt sich eine Bestandsallianz für jeden Teilnehmer, und gibt es immer eine Aufteilung, bei der keine Teilgruppe austreten will (der **Kern**, englisch Core)?
 
 ## Warum dieses Problem
 
-Mehrere Spediteure halten je einen Bestand für ihre unsichere Nachfrage. Legen sie die Bestände zusammen, sinken die erwarteten Kosten der Allianz unter die Summe der Einzelkosten. Wer wie viel von den Allianzkosten zahlt, ist eine Aufteilungsfrage: Zahlt eine Teilgruppe in der Allianz mehr, als sie allein zahlen würde, hat sie einen Grund auszutreten. Die Demo rechnet für gleiche Stückkosten den Gewinn des Bündelns, vier Aufteilungsregeln und den Kern, und zählt, wie oft eine Regel im Kern liegt.
+Mehrere Spediteure halten je einen Bestand für ihre unsichere Nachfrage. Legen sie die Bestände zusammen (englisch Pooling), sinken die erwarteten Kosten der Allianz unter die Summe der Einzelkosten. Wer wie viel von den Allianzkosten zahlt, ist eine Aufteilungsfrage: Zahlt eine Teilgruppe in der Allianz mehr, als sie allein zahlen würde, hat sie einen Grund auszutreten. Die Demo rechnet für gleiche Stückkosten den Gewinn des Bündelns, vier Aufteilungsregeln und den Kern, und zählt, wie oft eine Regel im Kern liegt.
 
 ## Modell
 
