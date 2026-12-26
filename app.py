@@ -61,7 +61,7 @@ Weiter unten: das **Kernfrage**-Verdikt, vier **🔬 Experimente**, **🚧 Wo di
 with st.expander("💬 In einfachen Worten"):
     st.markdown(
         """
-Mehrere Lager legen ihre Bestände zusammen und sparen dadurch Kosten. Die Demo fragt, wie man die gemeinsamen Kosten auf die Lager verteilt, damit kein Lager und keine Gruppe lieber allein bliebe. Eine Aufteilung, bei der niemand austreten will, heißt **Kern**. Die Demo rechnet den **Gewinn des Bündelns** und die Aufteilungsregeln gleich teilen, nach der durchschnittlichen Nachfrage, nach den Einzelkosten und nach dem **Shapley-Wert** durch. Dann prüft sie, ob die Aufteilung der jeweiligen Regel im Kern liegt und welches Lager unter welcher Regel austreten würde. **Alle Lager haben dieselben Stückkosten, und die Nachfragen sind erzeugt, nicht gemessen.** Die Zählungen gelten für die gezogenen Zufallsinstanzen und sind kein Beweis.
+Mehrere Lager legen ihre Bestände zusammen und sparen dadurch Kosten. Die Demo fragt, wie man die gemeinsamen Kosten auf die Lager verteilt, damit kein Lager und keine Gruppe lieber allein bliebe. Die Aufteilungen, bei denen weder ein Lager noch eine Gruppe austreten will, bilden den **Kern**. Die Demo rechnet den **Gewinn des Bündelns** und die Aufteilungsregeln gleich teilen, nach der durchschnittlichen Nachfrage, nach den Einzelkosten und nach dem **Shapley-Wert** durch. Dann prüft sie, ob die Aufteilung der jeweiligen Regel im Kern liegt und welches Lager unter welcher Regel austreten würde. **Alle Lager haben dieselben Stückkosten, und die Nachfragen sind erzeugt, nicht gemessen.** Die Zählungen gelten für die gezogenen Zufallsinstanzen und sind kein Beweis.
 
 [Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/gewinn-teilen-erklaert.html)
         """
@@ -159,8 +159,12 @@ st.dataframe(
     column_config={
         "Kleinste Ersparnis (%)": st.column_config.NumberColumn(format="%.1f %%"),
         "Größte Ersparnis (%)": st.column_config.NumberColumn(format="%.1f %%"),
-        "Größte Unzufriedenheit einer Koalition (% ihrer Kosten)": st.column_config.NumberColumn(format="%.1f %%"),
+        "Größte Unzufriedenheit einer Koalition (% ihrer Kosten)": st.column_config.NumberColumn("Größter Mehrbetrag einer Koalition (% ihrer Kosten)", format="%.1f %%"),
     },
+)
+st.caption(
+    "Mehrbetrag: was eine Koalition mehr zahlt als allein, x(S) − C(S). Genommen wird die Koalition mit dem größten Mehrbetrag in Kosteneinheiten; die Spalte bezieht ihn auf deren Alleinkosten "
+    "und ist deshalb nicht unbedingt der größte Prozentwert unter allen Koalitionen. Ein Wert unter 0 heißt: jede Koalition zahlt weniger als allein."
 )
 if a.core_lo is not None:
     st.markdown("**Kern-Spielraum je Lager** (Beitrag zu den Allianzkosten über alle Aufteilungen im Kern; Kosten in Einheiten von c_o):")
@@ -214,13 +218,14 @@ st.dataframe(
     [
         {
             "Regel": rule, "Im Kern (Instanzen)": counts[rule], "Instanzen gesamt": len(records),
-            "Größte Unzufriedenheit einer Koalition (% ihrer Kosten)": 100 * ev.worst_violation(records, rule),
+            "Größter Mehrbetrag einer Koalition (% ihrer Kosten)": 100 * ev.worst_violation(records, rule),
         }
         for rule in C.ALLOCATION_RULES
     ],
     hide_index=True, width="stretch",
-    column_config={"Größte Unzufriedenheit einer Koalition (% ihrer Kosten)": st.column_config.NumberColumn(format="%.1f %%")},
+    column_config={"Größter Mehrbetrag einer Koalition (% ihrer Kosten)": st.column_config.NumberColumn(format="%.1f %%")},
 )
+st.caption("Mehrbetrag wie in der Regeltabelle oben, je Instanz für die Koalition mit dem größten Mehrbetrag in Kosteneinheiten; gezeigt ist der größte dieser Prozentwerte über die Reihe (0: die Regel lag in jeder Instanz im Kern).")
 widths = [r["width_rel"] for r in records if r["width_rel"] is not None]
 if widths:
     st.caption(f"Kern-Spielraum: im Mittel über die {len(widths)} Instanzen ist die Spanne der möglichen Beiträge eines Lagers {ev.de(100 * float(np.mean(widths)))} % seiner Einzelkosten breit.")
@@ -277,7 +282,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Gleiche Stückkosten für alle Lager** | Die Messungen und der zitierte Satz gelten für gleiche Kostensätze. Bei verschiedenen Sätzen ist schon die Definition der Koalitionskosten offen; hier nicht gebaut, nicht gemessen. | - |
+| **Gleiche Stückkosten für alle Lager** | Die Messungen und der Satz von Müller, Scarsini und Shaked gelten für gleiche Kostensätze. Verschiedene Sätze sind hier nicht gebaut und nicht gemessen; die Literatur kennt dafür Modelle mit Umlagerung, in denen der Kern nicht leer ist (Slikker u. a. 2005, Özen u. a. 2008, zitiert nach Chen und Zhang). | - |
 | **Keine Umlagerung nach der Realisierung** | Nach Eintreffen der Nachfrage könnten Lager Ware tauschen; das ändert die Kosten und ist ein anderes Spiel. Nicht gebaut. | - |
 | **Gleichkorrelation ρ** | Echte Nachfragen hängen nicht paarweise gleich stark zusammen. Die Tests nutzen zusätzlich zufällige Kovarianzmatrizen (`tests/test_claims.py`): der Kern war darin nie leer, der Shapley-Wert lag aber nicht immer im Kern. Die App zeigt nur die Gleichkorrelation. | - |
 | **Eine Periode** | Mehrperiodige Allianzen mit Bestandsfortschreibung sind nicht modelliert. | - |
@@ -336,15 +341,15 @@ Im Normalfall ist $C(N)/\sum_i C(\{i\})=\sigma_N/\sum_i\sigma_i$: der Servicegra
 
 **Kern** (Aufteilungen, bei denen keine Koalition austreten will):
 
-$$\text{Kern}=\Big\{x\in\mathbb{R}^n:\ \sum_{i\in N}x_i=C(N),\ \ \sum_{i\in S}x_i\le C(S)\ \text{ für alle } S\subsetneq N\Big\}$$
+$$\text{Kern}=\Big\{x\in\mathbb{R}^n:\ \sum_{i\in N}x_i=C(N),\ \ \sum_{i\in S}x_i\le C(S)\ \text{ für alle } S\subsetneq N,\ S\ne\emptyset\Big\}$$
 
 **Kleinster Zuschlag** (ein LP mit den Variablen $x$ und $\varepsilon$, gelöst mit HiGHS):
 
-$$\varepsilon^*=\min\Big\{\varepsilon:\ \sum_{i\in S}x_i-\varepsilon\le C(S)\ \ \forall\, S\subsetneq N,\ \ \sum_{i\in N}x_i=C(N)\Big\}$$
+$$\varepsilon^*=\min\Big\{\varepsilon:\ \sum_{i\in S}x_i-\varepsilon\le C(S)\ \ \forall\, S\subsetneq N,\ S\ne\emptyset,\ \ \sum_{i\in N}x_i=C(N)\Big\}$$
 
 Der Kern ist genau dann nicht leer, wenn $\varepsilon^*\le 0$. Die Bondareva-Shapley-Bedingung sagt dasselbe über balancierte Familien von Koalitionen: Der Kern ist genau dann nicht leer, wenn für jede Familie nichtnegativer Gewichte $\lambda_S$ mit $\sum_{S\ni i}\lambda_S=1$ für alle $i$ gilt
 
-$$\sum_{S\subsetneq N}\lambda_S\,C(S)\ \ge\ C(N)$$
+$$\sum_{\emptyset\ne S\subsetneq N}\lambda_S\,C(S)\ \ge\ C(N)$$
 
 **Shapley-Wert** (Mittel der marginalen Beiträge, also der Zusatzkosten beim Beitritt, über alle Reihenfolgen, als Summe über Teilmengen):
 
@@ -356,9 +361,10 @@ $$\underline{x}_i=\min\{x_i:\ x\in\text{Kern}\},\qquad \overline{x}_i=\max\{x_i:
 
 **Szenarien.** Bei Lognormal und Pareto ist $C(S)$ der Mittelwert von $c_u(T-q)^+ + c_o(q-T)^+$ über die Szenariosummen $T$ der Koalition mit dem empirischen $\alpha$-Quantil als $q$. Alle Koalitionen verwenden dieselben Szenarien.
 
-**Literatur** (nur, was hier selbst nachgeschlagen wurde):
-- A. Müller, M. Scarsini, M. Shaked: *The Newsvendor Game Has a Nonempty Core.* Games and Economic Behavior 38(1), 2002, S. 118–126. Bibliografische Angaben nachgeschlagen (Wikidata); die Aussage, der Kern sei für jede gemeinsame Verteilung der Nachfragen nicht leer, stammt aus der Zusammenfassung in einem Literaturdienst, nicht aus dem Volltext. Die Voraussetzungen (etwa gleiche Kostensätze) wurden nicht im Volltext geprüft.
-- B. C. Hartman, M. Dror, M. Shaked: *Cores of Inventory Centralization Games.* Games and Economic Behavior 31, 2000, S. 26–49. Nur die bibliografischen Angaben nachgeschlagen, nicht den Inhalt. Ein Verweis auf Hartman und Dror (2005) ist nicht geprüft und steht hier nicht.
+**Literatur.**
+- L. Montrucchio, M. Scarsini: [*Large Newsvendor Games.*](https://www.carloalberto.org/wp-content/uploads/2018/11/no.15.pdf) Carlo Alberto Notebooks No. 15, 2006. Gibt den Satz von Müller, Scarsini und Shaked wieder: bei linearen, für alle gleichen Kosten ist der Kern des Kostenspiels für jede gemeinsame Verteilung der Nachfragen nicht leer.
+- X. Chen, J. Zhang: [*A Stochastic Programming Duality Approach to Inventory Centralization Games.*](https://publish.illinois.edu/xinchen/files/2012/12/SPinventorygame.pdf) Operations Research 57(4), 2009, S. 840–851. Ordnet die Sätze zum nicht leeren Kern ein.
+- A. Müller, M. Scarsini, M. Shaked: *The Newsvendor Game Has a Nonempty Core.* Games and Economic Behavior 38(1), 2002, S. 118–126 (Kern bei gleichen Kosten für jede gemeinsame Verteilung der Nachfragen nicht leer), und B. C. Hartman, M. Dror, M. Shaked: *Cores of Inventory Centralization Games.* Games and Economic Behavior 31, 2000, S. 26–49 (nach Chen und Zhang: nicht leerer Kern unter besonderen Annahmen an die Nachfrageverteilung). Beide Originale sind nicht selbst gelesen; die Angaben stützen sich auf die zwei Arbeiten oben.
         """
     )
 

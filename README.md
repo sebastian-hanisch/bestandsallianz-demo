@@ -4,7 +4,7 @@
 
 Stück der Linie **Gemeinsam gewinnen**. Vorgänger ist [buendelung-demo](https://github.com/sebastian-hanisch/buendelung-demo): Das Bündeln spart Bestand. Dieses Stück fragt, **wie man die Ersparnis aufteilt, damit keiner austritt**. Verwandt: [kern-demo](https://github.com/sebastian-hanisch/kern-demo) (Nukleolus und Aufteilung bei Touren), [shapley-demo](https://github.com/sebastian-hanisch/shapley-demo), [standort-bestand-demo](https://github.com/sebastian-hanisch/standort-bestand-demo), [kuchenteilung-demo](https://github.com/sebastian-hanisch/kuchenteilung-demo) und [verhandlung-demo](https://github.com/sebastian-hanisch/verhandlung-demo).
 
-**Kernfrage:** Lohnt sich eine Bestandsallianz für jeden Teilnehmer, und gibt es immer eine Aufteilung, bei der keine Teilgruppe austreten will (der **Kern**, englisch Core)?
+**Kernfrage:** Lohnt sich eine Bestandsallianz für jeden Teilnehmer, und gibt es immer eine Aufteilung, bei der keine Teilgruppe austreten will (eine Aufteilung im **Kern**, englisch Core)?
 
 ## Warum dieses Problem
 
@@ -39,7 +39,7 @@ Alle Zahlen gelten für **gleiche Stückkosten** und die Gleichkorrelation des M
 | n = 4 | 48,1 % | 20,3 % | 3,7 % |
 | n = 8 | 63,0 % | 24,6 % | 4,4 % |
 
-Der kleinste Einzelwert über alle Zellen und Instanzen ist 2,0 %, also in jeder gemessenen Zelle größer als 0. Mit wachsendem ρ sinkt der Mittelwert in allen 7 Lagerzahlen, mit wachsender Lagerzahl steigt er bei allen 5 Werten von ρ. Bei Normalverteilung hängt der Gewinn nicht vom Servicegrad ab (Servicegrad 0,55 und 0,99 gleich, `test_gain_does_not_depend_on_the_service_level`); bei Lognormal unterscheiden sich die Gewinne bei diesen Servicegraden um mehr als einen Prozentpunkt (`test_gain_depends_on_the_service_level_for_scenarios`).
+Der kleinste Einzelwert über alle Zellen und Instanzen ist 2,0 %, also in jeder gemessenen Zelle größer als 0. Mit wachsendem ρ sinkt der Mittelwert in allen 7 Lagerzahlen, mit wachsender Lagerzahl steigt er bei allen 5 Werten von ρ. Bei Normalverteilung hängt der Gewinn nicht vom Servicegrad ab (Servicegrad 0,55 und 0,99 gleich, `test_gain_does_not_depend_on_the_service_level`); bei Lognormal unterscheiden sich die Gewinne bei diesen Servicegraden um mehr als einen Prozentpunkt (geprüft an einer Instanz mit n = 4, ρ = 0,3, Streuung 0,5; `test_gain_depends_on_the_service_level_for_scenarios`).
 
 **2. Kern leer? In keiner gemessenen Instanz.** (`test_core_never_empty_in_the_series`, `test_general_correlation_core_is_never_empty_but_shapley_can_leave_it`)
 
@@ -51,7 +51,7 @@ Der kleinste Einzelwert über alle Zellen und Instanzen ist 2,0 %, also in jeder
 | A, schwerer Tail | 100 | 0 | 19,9 % | 3,2 % |
 | Normal, zufällige Korrelationsmatrizen beliebigen Vorzeichens, n = 3 bis 6 | 200 | 0 | nicht im Test | nicht im Test |
 
-Das ist eine **Zählung, kein Beweis**. Sie ist mit dem zitierten Satz vereinbar (siehe Literatur; dessen Voraussetzungen sind nicht im Volltext geprüft). Messung dieser README, nicht im Test: Ein Scratch-Lauf mit 1.000 Normal-Instanzen (Seed-Basis 200000) sowie 200 Lognormal- und 200 Tail-Instanzen fand den Kern ebenfalls in keiner Instanz leer.
+Das ist eine **Zählung, kein Beweis**. Bewiesen ist es für gleiche, lineare Stückkosten und jede gemeinsame Verteilung der Nachfragen (Müller, Scarsini und Shaked 2002, siehe Literatur); bei den Szenarien ist die Verteilung der 20.000 Szenarien selbst eine solche. Messung dieser README, nicht im Test: Ein Scratch-Lauf mit 1.000 Normal-Instanzen (Seed-Basis 200000) sowie 200 Lognormal- und 200 Tail-Instanzen fand den Kern ebenfalls in keiner Instanz leer.
 
 **3. Liegt die Regel im Kern?** (Zahl der Instanzen mit der Aufteilung im Kern; `test_rules_in_core_in_the_series`):
 
@@ -62,7 +62,7 @@ Das ist eine **Zählung, kein Beweis**. Sie ist mit dem zitierten Satz vereinbar
 | A, Lognormal (100) | 12 | 41 | 98 | 100 |
 | A, schwerer Tail (100) | 16 | 96 | 100 | 100 |
 
-Die Einzelzahlen schwanken zwischen den Reihen (Gleichteilung 76 gegen 93 von 400); die Ordnung der Regeln bleibt gleich. Die größte Überschreitung durch eine Koalition unter der Gleichteilung liegt in Reihe A, Normal, bei 467,7 % der Kosten dieser Koalition, unter „proportional zu den Einzelkosten“ bei 9,8 %. Das sind Extremwerte einer Reihe und schwanken stark: Reihe B (Seed-Basis 300000) kommt auf 600,6 % bzw. 3,2 %, die 9,8 % sind also ein Ausreißer von Reihe A und nicht typisch (`test_worst_violation_of_the_equal_split_is_large`). Der Kern-Spielraum (mittlere Breite der möglichen Beiträge eines Lagers in Prozent seiner Einzelkosten) liegt in den vier Reihen zwischen 30,9 % und 35,7 % (Test: Band von 30 bis 36,5 %, `test_core_width_in_the_series`).
+Die Einzelzahlen schwanken zwischen den Reihen (Gleichteilung 76 gegen 93 von 400); die Reihenfolge der Regeln ist in allen vier Reihen dieselbe, beim schweren Tail mit Gleichstand zwischen „proportional zu den Einzelkosten“ und Shapley-Wert. Zur Höhe der Verletzungen: Je Instanz wird die Koalition mit dem größten Mehrbetrag x(S) − C(S) in Kosteneinheiten genommen und der Mehrbetrag auf ihre Alleinkosten C(S) bezogen. Der größte dieser Werte liegt in Reihe A, Normal, unter der Gleichteilung bei 467,7 %, unter „proportional zu den Einzelkosten“ bei 9,8 %. Nimmt man stattdessen den größten Prozentwert unter allen Koalitionen, sind es unter der Gleichteilung 524,0 % (bei „proportional zu den Einzelkosten“ gleich). Das sind Extremwerte einer Reihe und schwanken stark: Reihe B (Seed-Basis 300000) kommt auf 600,6 % bzw. 3,2 % (beide Zählweisen gleich), die 9,8 % hängen also an der gezogenen Reihe (`test_worst_violation_of_the_equal_split_is_large`). Der Kern-Spielraum (mittlere Breite der möglichen Beiträge eines Lagers in Prozent seiner Einzelkosten) liegt in den vier Reihen zwischen 30,9 % und 35,7 % (Test: Band von 30 bis 36,5 %, `test_core_width_in_the_series`).
 
 **4. Shapley-Wert und Kern.** In den vier Reihen lag der Shapley-Wert in jeder Instanz im Kern. Das gilt nicht überall (`tests/test_claims.py`):
 - In einem Raster von **840 Normalspielen** (n = 2 bis 8, ρ = 0 bis 0,95, Streuung 0 bis 0,9, 5 Instanzen je Zelle) verlässt er den Kern in **2** Spielen: beide mit n = 8, Streuung 0,9 und ρ von mindestens 0,9, um weniger als 0,001 % der Allianzkosten; der Gewinn liegt dort unter 5 % (`test_shapley_leaves_the_core_only_in_a_corner_of_the_slider_range`).
@@ -89,7 +89,7 @@ Die Einzelzahlen schwanken zwischen den Reihen (Gleichteilung 76 gegen 93 von 40
 - „Allianz“ und „Pool“ sind Modellbegriffe. Die Demo trifft keine rechtliche, steuerliche oder finanzielle Aussage.
 
 **Bekannte Probleme und Unsicherheiten**
-- Die Zählungen „Kern leer in k von N Instanzen“ sind Messungen an gezogenen Zufallsinstanzen, **kein Beweis**. Der Satz von Müller, Scarsini und Shaked (2002) wird nur zitiert; seine Voraussetzungen wurden hier nicht im Volltext geprüft.
+- Die Zählungen „Kern leer in k von N Instanzen“ sind Messungen an gezogenen Zufallsinstanzen, **kein Beweis**. Dass der Kern bei gleichen, linearen Stückkosten für jede gemeinsame Verteilung der Nachfragen nicht leer ist, haben Müller, Scarsini und Shaked (2002) bewiesen (hier zitiert nach Montrucchio und Scarsini sowie Chen und Zhang; das Original ist nicht gelesen).
 - Bei zufälligen Korrelationsmatrizen beliebigen Vorzeichens (nur in den Tests, nicht in der App) liegt der Shapley-Wert nicht immer im Kern: in 179 von 200 Spielen tut er es, der Kern selbst war in allen 200 nicht leer (`tests/test_claims.py`). Die Aussage „Shapley im Kern“ der Experimente gilt für die Gleichkorrelation.
 - Auch bei Gleichkorrelation liegt der Shapley-Wert nicht überall im Kern: in einem Raster von 840 Normalspielen (n = 2 bis 8, ρ = 0 bis 0,95, Streuung 0 bis 0,9) verließ er ihn in 2 Spielen, beide mit n = 8, Streuung 0,9 und ρ von mindestens 0,9, um weniger als 0,001 % der Allianzkosten (3,2e-6 und 3,4e-6; `tests/test_claims.py`). Dort ist der Gewinn des Bündelns kleiner als 5 % der Einzelkosten, der Kern also schmal. Ob diese zwei Verletzungen echt sind oder numerisches Rauschen der LP- und Summationsrechnung, ist nicht geklärt: ohne Nachrechnung mit höherer Genauigkeit lässt sich Rauschen nicht ausschließen.
 - Ungleiche Stückkosten sind nicht gebaut. Was dann mit dem Kern passiert, ist hier weder gerechnet noch gemessen.
@@ -100,7 +100,7 @@ Die Einzelzahlen schwanken zwischen den Reihen (Gleichteilung 76 gegen 93 von 40
 
 - **Hook bestätigt:** Der Kern war in keiner gemessenen Instanz leer (siehe Befund 2). Die Plan-Zahlen für den Gewinn des Bündelns (31,7 bis 49,1 % im Mittel, kleinster Wert 11,3 %) wurden **nicht reproduziert**: Mit dem Generator dieser Demo (ρ von 0 bis 0,9 gleichverteilt gezogen, Streuung der Größen) liegt der Gewinn im Mittel bei 19,9 bis 24,5 %, der kleinste Wert bei 3,1 bis 4,3 %. Der Generator der Vormessung war ein anderer (zufällige Korrelationsmatrizen); die Zahlen sind nicht vergleichbar.
 - **Neu gegenüber dem Plan:** Der Shapley-Wert liegt nicht immer im Kern (Befund 4). Der Plan nannte das nicht.
-- **Literatur des Plans nicht bestätigt:** Der Plan nennt „Hartman und Dror“ für einen leeren Kern bei verschiedenen Kostenparametern. Die Suche bestätigt nur die bibliografischen Angaben von Hartman, Dror und Shaked (2000). Eine Angabe zu späteren Arbeiten (Hartman und Dror 2005, anderes Spiel mit Aufteilung nach Realisierung der Nachfrage) ist nicht geprüft und wird hier nicht als Befund geführt. Nichts davon wurde im Volltext gelesen, nichts davon ist gebaut.
+- **Angabe des Plans nicht übernommen:** Der Plan nannte „Hartman und Dror“ für einen leeren Kern bei verschiedenen Kostenparametern. Das ist hier nicht belegt und wird nicht behauptet.
 - **Regel „proportional zu σ_i“** ersetzt durch „proportional zum Mittelwert“ (siehe Methodik).
 - **Kern-Spielraum bis n = 8** statt bis n = 7: Die 16 LPs bei n = 8 brauchen lokal Bruchteile einer Sekunde (siehe Laufzeit).
 - **Kein PDF-Export.**
@@ -113,9 +113,10 @@ Die Annahmen und Grenzen stehen oben im geteilten Textblock. Zusätzlich:
 - Die Aufteilungsregeln sind eine Auswahl, keine vollständige Liste. Die Gleichteilung und die Regel „proportional zum Mittelwert“ sind einfache Regeln, die oft nicht im Kern liegen; die Regel „proportional zu den Einzelkosten“ lag in den Reihen meist im Kern (Befund 3).
 - Dass der Kern nicht leer ist, sagt nichts darüber, welche Aufteilung die Lager verhandeln würden.
 
-**Literatur** (nur, was selbst nachgeschlagen wurde):
-- A. Müller, M. Scarsini, M. Shaked: *The Newsvendor Game Has a Nonempty Core.* Games and Economic Behavior 38(1), 2002, S. 118–126 (bibliografische Angaben über Wikidata geprüft). Die Aussage, der Kern sei für jede gemeinsame Verteilung der Nachfragen nicht leer, stammt aus einer Zusammenfassung in einem Literaturdienst, nicht aus dem Volltext; die Voraussetzungen (etwa gleiche Kostensätze) sind nicht geprüft.
-- B. C. Hartman, M. Dror, M. Shaked: *Cores of Inventory Centralization Games.* Games and Economic Behavior 31, 2000, S. 26–49. Nur die bibliografischen Angaben nachgeschlagen, nicht den Inhalt. Ein Verweis auf Hartman und Dror (2005) ist nicht geprüft und steht hier nicht.
+**Literatur.**
+- L. Montrucchio, M. Scarsini: [*Large Newsvendor Games.*](https://www.carloalberto.org/wp-content/uploads/2018/11/no.15.pdf) Carlo Alberto Notebooks No. 15, 2006 (gelesen: Einleitung). Gibt den Satz von Müller, Scarsini und Shaked wieder: bei linearen, für alle gleichen Kosten ist der Kern des Kostenspiels für jede gemeinsame Verteilung der Nachfragen nicht leer.
+- X. Chen, J. Zhang: [*A Stochastic Programming Duality Approach to Inventory Centralization Games.*](https://publish.illinois.edu/xinchen/files/2012/12/SPinventorygame.pdf) Operations Research 57(4), 2009, S. 840–851 (gelesen: Einleitung). Ordnet die Sätze zum nicht leeren Kern ein.
+- A. Müller, M. Scarsini, M. Shaked: *The Newsvendor Game Has a Nonempty Core.* Games and Economic Behavior 38(1), 2002, S. 118–126 (Kern bei gleichen Kosten für jede gemeinsame Verteilung der Nachfragen nicht leer), und B. C. Hartman, M. Dror, M. Shaked: *Cores of Inventory Centralization Games.* Games and Economic Behavior 31, 2000, S. 26–49 (nach Chen und Zhang: nicht leerer Kern unter besonderen Annahmen an die Nachfrageverteilung). Beide Originale sind nicht selbst gelesen; die Angaben stützen sich auf die zwei Arbeiten oben.
 
 ## Tests
 
@@ -153,10 +154,10 @@ Die Annahmen und Grenzen stehen oben im geteilten Textblock. Zusätzlich:
 
 ## Bewusst nicht umgesetzt
 
-- **Ungleiche Stückkosten:** Die Koalitionskosten sind dann nicht eindeutig definiert, und ob es dann noch einen Gewinn gibt, ist offen.
+- **Ungleiche Stückkosten:** Dafür braucht das Modell zusätzlich eine Regel, welches Lager nach der Nachfrage welche Ware bekommt. Modelle mit verschiedenen Kostensätzen und Umlagerung, in denen der Kern nicht leer ist, kennt die Literatur (Slikker u. a. 2005, Özen u. a. 2008, zitiert nach Chen und Zhang); hier nicht gebaut, nicht gemessen.
 - **Umlagerung nach Realisierung der Nachfrage** (Transshipment) und **mehrere Perioden.**
 - **Nukleolus:** Verweis auf `kern-demo`.
-- **PDF-Export** und eine eigene Erklärseite (die Website-Einbindung kommt später).
+- **PDF-Export.**
 - **Beliebige Korrelationsmatrizen in der App** (nur in den Tests).
 
 ## Lokal ausführen

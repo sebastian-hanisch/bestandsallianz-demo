@@ -153,12 +153,29 @@ def test_exit_of_the_equal_split_rises_with_rho_in_both_normal_series():
         assert share[0] < share[1] < share[2], base
 
 
+def _largest_relative_excess(count: int, base: int, rule: str) -> float:
+    """Größter Wert (x(S) - C(S)) / C(S) über alle echten Koalitionen aller Normal-Instanzen der Reihe."""
+    best = 0.0
+    for index in range(count):
+        a = ev.analyse(ev.random_settings(index, C.DIST_NORMAL, base), with_range=False)
+        proper = slice(1, 2**a.game.n - 1)
+        best = max(best, float((A.excess(a.game, a.rules[rule])[proper] / a.game.cost[proper]).max()))
+    return best
+
+
 def test_worst_violation_of_the_equal_split_is_large():
     """Gleichteilung, Normal, erste Reihe: die größte Unzufriedenheit einer Koalition liegt über dem Doppelten ihrer eigenen Kosten (468 % in dieser Reihe)."""
     records = _records(C.DIST_NORMAL, 400, BASE_A)
     assert _pct(ev.worst_violation(records, C.RULE_EQUAL)) == pytest.approx(467.7, abs=1.0)
     assert _pct(ev.worst_violation(records, C.RULE_SINGLE)) == pytest.approx(9.8, abs=0.5)
     assert ev.worst_violation(records, C.RULE_SHAPLEY) == 0.0
+    # README: worst_violation nimmt je Instanz die Koalition mit dem größten Mehrbetrag in Kosteneinheiten; der größte Prozentwert aller Koalitionen ist in Reihe A höher.
+    assert _pct(_largest_relative_excess(400, BASE_A, C.RULE_EQUAL)) == pytest.approx(524.0, abs=1.0)
+    assert _pct(_largest_relative_excess(400, BASE_A, C.RULE_SINGLE)) == pytest.approx(9.8, abs=0.5)
+    second = _records(C.DIST_NORMAL, 400, BASE_B)
+    for rule, value in ((C.RULE_EQUAL, 600.6), (C.RULE_SINGLE, 3.2)):
+        assert _pct(ev.worst_violation(second, rule)) == pytest.approx(value, abs=1.0)
+        assert _pct(_largest_relative_excess(400, BASE_B, rule)) == pytest.approx(value, abs=1.0)
 
 
 # ---- Konkavität (warum Shapley im Kern liegt, ist damit nicht erklärt) ---------------------------------------------------------------------
